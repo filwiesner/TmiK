@@ -13,7 +13,9 @@ class WsIrcClient(
     private var ws: WebSocket? = null
 
     override fun connectSocket(url: String, token: String, username: String) {
-        ws = WebSocket(url).apply {
+        // Prefer the browser's native WebSocket (via `window`) over the bare `WebSocket` global,
+        // which bundlers may resolve to the Node.js `ws` package that throws in the browser.
+        ws = (js("new (typeof window !== 'undefined' ? window.WebSocket : WebSocket)(url)") as WebSocket).apply {
             onopen = { onConnectionOpened() }
             onclose = { onClosed() }
             onmessage = { onMessageReceived(it.data as String) }
